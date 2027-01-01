@@ -1,5 +1,8 @@
 package techzone.service;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import techzone.model.Product;
 import techzone.repository.ProductRepository;
@@ -17,6 +20,7 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
+    @Cacheable(value = "products", key = "{#category, #search, #sortBy}")
     public List<Product> getProducts(String category, String search, String sortBy) {
         List<Product> products = productRepository.findAll();
 
@@ -54,11 +58,16 @@ public class ProductService {
         return products;
     }
 
+    @Cacheable(value = "productById", key = "#id")
     public Product getProductById(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "products", allEntries = true),
+            @CacheEvict(value = "productById", allEntries = true)
+    })
     public Product addProduct(Product product) {
         if (product.getId() == null) {
             long nextId = productRepository.findAll().stream()
@@ -70,6 +79,10 @@ public class ProductService {
         return productRepository.save(product);
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "products", allEntries = true),
+            @CacheEvict(value = "productById", key = "#id")
+    })
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
     }

@@ -1,5 +1,6 @@
 package techzone.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import techzone.model.Product;
 import techzone.service.ProductService;
@@ -15,6 +16,11 @@ public class ProductController {
 
     public ProductController(ProductService productService) {
         this.productService = productService;
+    }
+
+    @GetMapping("/ping")
+    public ResponseEntity<String> ping() {
+        return ResponseEntity.ok("OK");
     }
 
     @GetMapping
@@ -39,6 +45,4 @@ public class ProductController {
     public void deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
     }
-
-
 }
